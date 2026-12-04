@@ -1,310 +1,377 @@
-# ProfitLeak: Automated E-Commerce Profitability Analysis Pipeline
+# ProfitLeak — E-Commerce Profitability Intelligence
 
-## Overview
+ProfitLeak is a Python-based analytics platform designed to uncover hidden profitability problems in e-commerce order data.
 
-ProfitLeak is a high-performance Python analytics pipeline that transforms raw e-commerce order data into actionable profitability insights. It identifies loss-making orders, calculates true net profit (not just gross sales), detects discount thresholds that cause losses, and ranks top performers by profitability.
+High sales revenue does not necessarily translate into high profits. Discounts, cost of goods sold (COGS), shipping expenses, and payment fees can significantly reduce margins or turn seemingly successful orders into losses.
 
-**Key Problem Solved**: High gross sales often hide losses caused by heavy discounts and shipping costs. ProfitLeak reveals which orders, products, and discount levels are actually profitable.
+ProfitLeak processes raw order datasets, calculates financial metrics, identifies loss-making orders, estimates discount break-even points, and generates analytical reports and visualizations.
+
+The project includes a modular Python analytics pipeline, a FastAPI backend, and a React-based interactive dashboard.
+
+## Key Features
+
+### 1. Data Ingestion & Validation
+- Import order datasets from CSV and Excel files.
+- Validate required columns and data formats.
+- Support configurable source-to-standard column mappings.
+- Preview uploaded datasets and suggest column mappings.
+- Handle missing values, duplicate records, and invalid data.
+
+### 2. Data Cleaning & Feature Engineering
+- Normalize dates and numerical fields.
+- Handle missing and invalid values.
+- Engineer temporal features.
+- Categorize discount percentages into configurable bands.
+- Classify orders into order-size tiers.
+
+### 3. Financial Analysis Engine
+
+Calculate important financial metrics for individual orders:
+
+| Metric | Calculation |
+|---|---|
+| Gross Sales | Original sales value |
+| Discount Amount | Gross Sales × Discount |
+| Net Revenue | Gross Sales − Discount Amount |
+| COGS | Quantity × Unit Cost |
+| Net Profit | Net Revenue − COGS − Shipping − Payment Fees |
+| Profit Margin | Net Profit / Net Revenue |
+
+When cost information is unavailable, configurable assumptions can be used to estimate COGS and shipping expenses.
+
+### 4. Loss Detection & Diagnosis
+- Identify orders with negative net profit.
+- Categorize potential loss drivers:
+  - Discount-driven
+  - Shipping-driven
+  - Cost-driven
+  - Combined discount and shipping impact
+- Estimate break-even discount thresholds using linear regression.
+- Compare profitability across product categories and regions.
+
+Loss-cause classifications are heuristic indicators based on configurable thresholds, not proof of causation.
+
+### 5. Interactive Analytics Dashboard
+
+The React dashboard provides:
+
+- Overall profitability overview.
+- Revenue and profit trends.
+- Discount and margin analysis.
+- Loss-making order exploration.
+- Product performance rankings.
+- Category and regional profitability breakdowns.
+- Analytical reports and downloadable results.
+- Configurable analysis settings.
+
+### 6. Reporting & Export
+Generate analytical outputs including:
+
+- Cleaned order datasets (CSV).
+- Loss-making order reports (CSV).
+- Profitability pivot tables (Excel).
+- Analytical summary reports (Markdown).
+- Profitability visualization dashboards (PNG).
+
+## Technology Stack
+
+### Backend & Analytics
+
+| Technology | Purpose |
+|---|---|
+| Python 3.10+ | Core programming language |
+| Pandas | Data processing and analysis |
+| NumPy | Numerical and vectorized calculations |
+| Matplotlib | Data visualization |
+| Seaborn | Statistical visualization |
+| FastAPI | REST API development |
+| Uvicorn | ASGI server |
+| PyYAML | Configuration management |
+| OpenPyXL | Excel report generation |
+| Pytest | Automated testing |
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React 18 | User interface |
+| TypeScript | Type-safe frontend development |
+| Vite | Frontend development and build |
+| Tailwind CSS | Styling |
+| Recharts | Interactive charts |
+| Lucide React | Icons |
 
 ## Architecture
 
+ProfitLeak uses a modular architecture that separates data processing, financial calculations, analysis, API services, and frontend presentation.
+
+```text
+                  ┌──────────────────────┐
+                  │   CSV / Excel Data   │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────▼───────────┐
+                  │   Data Ingestion     │
+                  │   & Validation       │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────▼───────────┐
+                  │   Data Cleaning      │
+                  │   & Feature Eng.     │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────▼───────────┐
+                  │ Financial Metrics    │
+                  │ Calculation Engine   │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────▼───────────┐
+                  │ Profitability        │
+                  │ Analysis & Detection │
+                  └──────────┬───────────┘
+                             │
+                ┌────────────┴────────────┐
+                │                         │
+       ┌────────▼────────┐       ┌────────▼────────┐
+       │ CLI Reporting   │       │   FastAPI       │
+       │ & Exports       │       │   Backend       │
+       └─────────────────┘       └────────┬────────┘
+                                          │
+                                 ┌────────▼────────┐
+                                 │ React Dashboard │
+                                 └─────────────────┘
 ```
-Raw Data (CSV/Excel)
-    ↓ ingest.py (validate, log)
-    ↓ clean.py (dedupe, nulls, dates, numerics, clip)
-    ↓ features.py (temporal, discount bands, order tiers)
-    ↓ finance.py (vectorized profit calculations)
-    ↓ analysis.py (pivots, loss detection, breakeven)
-    ↓ visuals.py (charts, dashboard)
-    ↓ report.py (exports, markdown summary)
-    → outputs/ (CSV, Excel, PNG, markdown)
+
+## Project Structure
+
+```text
+ProfitLeak/
+├── api/
+│   ├── app.py
+│   ├── models.py
+│   ├── service.py
+│   ├── store.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── lib/
+│   │   ├── pages/
+│   │   └── App.tsx
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── src/
+│   └── profitleak/
+│       ├── ingest.py
+│       ├── clean.py
+│       ├── features.py
+│       ├── finance.py
+│       ├── analysis.py
+│       ├── visuals.py
+│       ├── report.py
+│       └── utils.py
+│
+├── scripts/
+│   └── generate_sample_data.py
+│
+├── tests/
+│   ├── test_ingest.py
+│   ├── test_clean.py
+│   ├── test_finance.py
+│   ├── test_analysis.py
+│   └── test_api.py
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── outputs/
+├── config.yaml
+├── main.py
+├── requirements.txt
+├── setup.py
+└── README.md
 ```
 
-## Features
+## Getting Started
 
-### 1. **Vectorized Financial Engine** (`finance.py`)
-- Computes Gross Sales, Discount Amount, Net Revenue, COGS, Shipping Costs, Net Profit, Margin
-- Zero row loops: 100% NumPy/Pandas vectorized
-- Safe division: handles zero denominators gracefully
-- Missing data: estimates COGS and shipping as configurable percentages
+### Prerequisites
 
-### 2. **Loss Detection & Diagnosis** (`analysis.py`)
-- Identifies all loss-making orders (842 on sample data = 8.4%)
-- Tags loss causes: Discount-driven, Shipping-driven, Both, Cost-driven
-- Computes breakeven discount via linear regression (`np.polyfit`)
-- Per-category breakeven analysis
+- Python 3.10 or later
+- Node.js and npm
+- Git
 
-### 3. **Pivot Tables & Rankings** (`analysis.py`)
-- Category × Region profit/margin heatmaps
-- Sub-Category × Month profitability trends
-- Top/bottom products by profit, margin, profit per order
-- Gross vs. net comparison (identifies high-sales, low-profit items)
-
-### 4. **Visualizations** (`visuals.py`)
-- Margin heatmap (Category × Region)
-- Monthly revenue vs. profit line chart
-- Discount vs. margin scatter with regression line and breakeven marked
-- Top 10 / Bottom 10 products by profit
-- Loss-cause breakdown chart
-- **Combined 2×3 dashboard** (PNG + PDF)
-
-### 5. **Config-Driven** (`config.yaml`)
-- Column name mappings (raw → standard names)
-- Cost assumptions (Unit Cost %, Shipping %)
-- Discount bands for categorization
-- Thresholds for loss-cause tagging
-- Analysis parameters
-
-## Quick Start
-
-### Installation
+### 1. Clone the Repository
 
 ```bash
-# Clone or navigate to project
+git clone https://github.com/arnavsinghcs4-bit/ProfitLeak.git
 cd ProfitLeak
+```
 
-# Install dependencies
+### 2. Set Up the Python Environment
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install the analytics dependencies:
+
+```bash
 pip install -r requirements.txt
-
-# Install ProfitLeak in editable mode
 pip install -e .
 ```
 
-### Generate Synthetic Data
+Install the API dependencies:
+
+```bash
+pip install -r api/requirements.txt
+```
+
+### 3. Generate Sample Data
 
 ```bash
 python scripts/generate_sample_data.py data/raw/sample_orders.csv
 ```
 
-Creates 10,000 realistic orders with planted loss-making behavior (6.6% loss rate).
+This generates a synthetic dataset containing 10,000 e-commerce orders for experimentation.
 
-### Run Pipeline
+### 4. Run the Analytics Pipeline
 
 ```bash
-python main.py \
-  --input data/raw/sample_orders.csv \
-  --config config.yaml \
-  --output outputs/
+python main.py --input data/raw/sample_orders.csv --config config.yaml --output outputs/
 ```
 
-**Output:**
-```
-================================================================================
-ProfitLeak Pipeline Completed Successfully
-================================================================================
+Optional flags:
 
-Final Summary:
-  Rows in:  10,000
-  Rows out: 10,000
-  Total Gross Sales: $7,833,233.11
-  Total Net Revenue: $6,825,535.55
-  Total Net Profit: $1,788,182.65
-  Overall Profit Margin: 24.43%
-  Loss-Making Orders: 842 (8.4%)
-  Breakeven Discount: 36.31%
-
-Total pipeline time: 1.77s
+```bash
+--no-plots
+--exclude-returns
 ```
 
-### Outputs
+The configuration file allows customization of column mappings, cost assumptions, discount bands, and analytical thresholds.
 
-| File | Purpose |
-|------|---------|
-| `cleaned_orders.csv` | Full dataset with computed metrics |
-| `loss_orders.csv` | 842 loss-making orders, ranked by loss size |
-| `analysis_pivots.xlsx` | Pivot tables (Category×Region, etc.) |
-| `dashboard.png` | 2×3 visualization dashboard |
-| `summary_report.md` | Markdown findings report |
-| `profitleak.log` | Detailed execution log |
+### 5. Start the FastAPI Backend
 
-## Configuration
+From the project root:
 
-### `config.yaml` — Key Sections
-
-#### Column Mappings
-```yaml
-columns:
-  sales: "Sales"           # Gross sales (quantity × list price)
-  discount: "Discount"     # Discount % (0-1 range)
-  unit_cost: "Unit Cost"   # COGS per unit
-  shipping_cost: "Shipping Cost"  # Shipping cost per order
+```bash
+uvicorn api.app:app --reload --port 8000
 ```
 
-#### Cost Assumptions
-```yaml
-finance:
-  unit_cost_pct_of_sales: 0.40       # If Unit Cost missing, estimate as 40% of sales
-  shipping_cost_pct_of_sales: 0.10   # If Shipping Cost missing, estimate as 10% of sales
-  payment_fee_pct: 0.03              # Optional: 3% of net revenue
+API health check:
+
+```text
+http://127.0.0.1:8000/api/health
 ```
 
-#### Discount Bands
-```yaml
-features:
-  discount_bands: [0.0, 0.01, 0.11, 0.21, 0.31, 0.41, 1.0]
-  discount_band_labels: ["0%", "1-10%", "11-20%", "21-30%", "31-40%", "41%+"]
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
 ```
 
-#### Analysis Thresholds
-```yaml
-analysis:
-  discount_loss_threshold: 0.30      # Discount ≥ 30% tagged as "discount-driven"
-  shipping_loss_threshold: 0.15      # Shipping ≥ 15% of revenue tagged as "shipping-driven"
+### 6. Start the React Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Test Coverage
+Open:
 
-**24 tests, all passing:**
+```text
+http://localhost:5173
+```
 
-- **Ingest** (5): Load CSV, validate columns, logging
-- **Clean** (5): Deduplication, null handling, date/numeric coercion, clipping
-- **Finance** (6): Profit formulas, safe division, missing data estimation, aggregation, loss flags
-- **Analysis** (7): Loss tagging, breakeven detection, pivots, rankings, loss order detection
+The Vite development server proxies `/api` requests to the FastAPI backend on port 8000.
 
-Run tests:
+## API Overview
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Backend health check |
+| `POST /api/sample/load` | Load bundled sample dataset |
+| `POST /api/upload` | Upload and preview a dataset |
+| `POST /api/datasets/validate` | Validate dataset mapping |
+| `POST /api/datasets` | Create a dataset session |
+| `POST /api/datasets/{id}/analyze` | Execute analysis |
+| `GET /api/datasets/{id}/summary` | Retrieve profitability summary |
+| `GET /api/datasets/{id}/loss-orders` | Explore loss-making orders |
+| `GET /api/datasets/{id}/products` | Retrieve product performance |
+| `GET /api/datasets/{id}/timeseries` | Retrieve financial trends |
+| `GET /api/datasets/{id}/reports` | List generated reports |
+
+Additional endpoints provide discount analysis, heatmaps, loss-cause breakdowns, order details, settings, and report downloads.
+
+## Testing
+
+The repository includes automated tests for:
+
+- Data ingestion and validation.
+- Data cleaning and preprocessing.
+- Financial calculations.
+- Profitability analysis.
+- API functionality.
+
+Run the test suite:
+
 ```bash
 pytest tests/ -v
 ```
 
-## Key Findings from Sample Data
+## Configuration
 
-- **8.4% of orders are loss-making** (842 / 10,000)
-- **Breakeven discount: 36.31%** — orders discounted above this threshold tend to be unprofitable
-- **Loss causes:**
-  - 66.7% Both (discount + shipping)
-  - 19.0% Shipping-driven (high shipping relative to revenue)
-  - 7.8% Discount-driven (heavy discount alone)
-  - 6.4% Cost-driven (high COGS)
+The `config.yaml` file controls:
 
-## Project Structure
+- Input column mappings.
+- Cost estimation assumptions.
+- Discount categorization thresholds.
+- Loss detection thresholds.
+- Reporting output filenames.
+- Logging preferences.
 
-```
-ProfitLeak/
-├── src/profitleak/
-│   ├── __init__.py           # Package init
-│   ├── utils.py              # Logging, config loading, safe division
-│   ├── ingest.py             # Load and validate CSV/Excel
-│   ├── clean.py              # Deduplication, type coercion, clipping
-│   ├── features.py           # Temporal, discount bands, order tiers
-│   ├── finance.py            # Vectorized profit calculations
-│   ├── analysis.py           # Loss detection, pivots, rankings
-│   ├── visuals.py            # Matplotlib/Seaborn charts
-│   └── report.py             # Export to CSV, Excel, markdown
-├── tests/
-│   ├── test_ingest.py        # Ingest tests
-│   ├── test_clean.py         # Clean tests
-│   ├── test_finance.py       # Finance tests (hand-calculated fixtures)
-│   └── test_analysis.py      # Analysis tests
-├── scripts/
-│   └── generate_sample_data.py  # Synthetic data generator
-├── data/
-│   ├── raw/                  # Input data
-│   └── processed/            # Intermediate results (if needed)
-├── outputs/                  # Final outputs
-├── main.py                   # CLI entry point
-├── config.yaml               # Configuration (editable)
-├── requirements.txt          # Python dependencies
-├── setup.py                  # Package setup
-├── pytest.ini                # Pytest config
-├── .gitignore                # Git ignore
-└── README.md                 # This file
-```
+This allows the analysis pipeline to adapt to different e-commerce dataset schemas without changing the core processing logic.
 
-## Design Decisions
+## Important Assumptions & Limitations
 
-### 1. **Vectorized Everywhere**
-- No row-by-row loops: 100% NumPy/Pandas
-- Reason: 10K+ rows process in <2 seconds; scales to millions
-- Tools: `np.polyfit`, `np.select`, `pd.cut`, `pd.pivot_table`, `groupby`
-
-### 2. **Config-Driven**
-- All assumptions (cost %, thresholds, column names) in `config.yaml`
-- Reason: Plug in real data without code changes
-- Supports Superstore schema, Olist (Brazil) schema, custom schemas
-
-### 3. **Safe Division**
-- Every margin = profit / revenue uses safe division
-- Returns 0 when revenue is 0 (not NaN/inf)
-- Reason: Robust handling of edge cases
-
-### 4. **Type Hints & Logging**
-- Full type hints for IDE and mypy support
-- Structured logging (INFO, DEBUG, ERROR) with optional file output
-- Reason: Production-ready, debuggable
-
-### 5. **Modular Architecture**
-- Each module has one job (ingest, clean, finance, analysis, visuals, report)
-- Easy to test, extend, or swap implementations
-- Reason: Maintainability and clarity
-
-## Limitations & Assumptions
-
-1. **Assumes flat order data**: One row per order or per line item. If multi-level hierarchy, preprocess first.
-2. **Discount range 0-1**: Config assumes discounts are decimal (0.30 = 30%). Adjust config if 0-100 range.
-3. **Single-unit orders**: Profit formulas are per-order. Multi-unit items handled by aggregation.
-4. **Missing data handling**: COGS and shipping estimated as % of sales if missing. Verify percentages match your data.
-5. **Breakeven fit**: Linear regression (`np.polyfit`) assumes discount-margin relationship is approximately linear. Verify fit quality for your data.
-
-## Performance
-
-**Pipeline execution on 10,000 orders (synthetic data):**
-- Ingest: 0.11s
-- Clean: 0.12s
-- Features: 0.00s (fast)
-- Finance: 0.00s (fast, fully vectorized)
-- Analysis: 0.01s (fast)
-- Visualizations: 1.30s (matplotlib rendering)
-- Export: 1.14s (CSV, Excel, markdown)
-- **Total: 1.77s**
-
-Scales linearly for 100K+ rows. For 1M+ rows, consider:
-- Chunked reading: `pd.read_csv(chunksize=10000)`
-- Parallel processing: Dask or PySpark
-- Database backend: Load directly from SQL
-
-## CLI Flags
-
-```bash
-python main.py \
-  --input data/raw/orders.csv              # Input file (required)
-  --config config.yaml                     # Config file (default: config.yaml)
-  --output outputs/                        # Output directory (default: outputs/)
-  --no-plots                               # Skip chart generation
-  --exclude-returns                        # Exclude returned orders
-```
-
-## Dependencies
-
-- **pandas** (≥2.2.0): Data manipulation
-- **numpy** (≥1.26): Vectorized math
-- **matplotlib** (≥3.8): Plotting
-- **seaborn** (≥0.13): Statistical plots
-- **pyyaml** (≥6.0): Config parsing
-- **openpyxl** (≥3.0): Excel export
-- **pytest** (≥7.4): Testing
+- Missing COGS and shipping costs may be estimated using configurable percentages.
+- Discount values are expected as decimals between 0 and 1.
+- Break-even discount estimates use a linear regression model and depend on the quality of the underlying data.
+- Loss-cause labels are threshold-based diagnostic indicators.
+- The web API currently stores dataset sessions in memory. Sessions are lost when the backend restarts.
+- The local API implementation does not provide persistent multi-user dataset storage.
 
 ## Future Enhancements
 
-1. **Interactive dashboard**: Streamlit or Dash for real-time exploration
-2. **Forecasting**: Predict profitability by discount level using scikit-learn
-3. **Cohort analysis**: Segment customers by profitability
-4. **Alerts**: Flag orders above loss threshold before fulfillment
-5. **Benchmark reports**: Compare performance across time periods or regions
+- Interactive profitability forecasting.
+- Machine learning-based loss prediction.
+- Advanced customer profitability analysis.
+- Persistent database integration.
+- User authentication and access control.
+- Automated profitability alerts.
+- Cloud deployment and scalable data processing.
 
-## Contributing
+## Author
 
-Contributions welcome! Areas for enhancement:
-- Additional chart types (waterfall, Sankey)
-- More statistical tests (ANOVA, t-tests for segment differences)
-- Export to Power BI / Tableau
-- REST API wrapper (FastAPI)
+**Arnav Singh**
 
-## License
-
-MIT License (adjust as needed)
+- GitHub: https://github.com/arnavsinghcs4-bit
+- LinkedIn: https://www.linkedin.com/in/arnav-singh-1b8412454/
 
 ---
 
-**Built with ❤️ for data-driven e-commerce teams.**
-
-*Generated: 2026-10-26*
+ProfitLeak was developed to explore Python-based data engineering, financial analytics, statistical analysis, REST API development, and interactive data visualization.
